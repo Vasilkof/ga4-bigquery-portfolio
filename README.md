@@ -26,7 +26,8 @@ I used data from the public dataset `bigquery-public-data.ga4_obfuscated_sample_
 - `12_cohort_activity.sql` — joins activity with cohorts and calculates `month_number` (months since first visit).
 - `13_cohort_retention.sql` — number of active users per cohort and `month_number`. The query calculates cohort size and retention rate (as a proportion of the cohort size), in addition to user counts.
 - `14_channel_performance.sql` — calculates users, purchases, revenue, conversion rate, average order value, and revenue per user broken down by each traffic source medium (`traffic_source.medium`).
-- `15_january_checkout_timing.sql` — lists `begin_checkout` and `add_shipping_info` events chronologically per session to reveal tracking artifacts in the funnel. 
+- `15_january_checkout_timing.sql` — lists `begin_checkout` and `add_shipping_info` events chronologically per session to reveal tracking artifacts in the funnel.
+- `16_channels_daily.sql` — calculates users, purchases and revenue broken down by traffic channel and day (data for the Revenue trends dashboard).
   
 ## Dashboard
 
