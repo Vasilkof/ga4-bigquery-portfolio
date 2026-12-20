@@ -117,6 +117,8 @@ The same metrics are calculated as DAX measures in Power BI, so the Total reflec
 | Dec 2020 | 123,612 |
 | Jan 2021 | 45,216 |
 
+> **Note:** `<Other>` and `(data deleted)` are excluded from this table because their traffic source is unknown. Together they account for about 24% of total revenue, so the figures above do not add up to the full total.
+
 **Key findings:**
 - **November–December peak:** Revenue peaks with Black Friday at the end of November and holiday shopping through mid-December.
 - **Post-holiday drop:** Performance drops sharply after December 15–20 and stays low through January, with January revenue falling 2.7x below December levels.
