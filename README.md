@@ -4,7 +4,7 @@ SQL analysis of GA4 e-commerce sample data in BigQuery, with dashboards in Data 
 
 ## Objective
 
-I wanted to determine the number of unique users in January 2021. I compared the number of unique users for each day (aggregated monthly data) with the total number of unique users for the entire month. I also wanted to count all sessions and build a purchase funnel to find out where people drop off. Next, I wanted to check why the conversion rate between checkout and shipping info was 100%, since it's extremely unlikely that no users dropped off. Then, I ran a cohort analysis to find out whether users come back in the months after their first visit. After that, I compared customer acquisition channels by conversion rate and revenue per user to determine which was the most effective. Finally, I analyzed daily and monthly revenue to see when it peaked and when it dropped.
+I wanted to determine the number of unique users in January 2021. I compared the number of unique users for each day (aggregated monthly data) with the total number of unique users for the entire month. I also wanted to count all sessions and build a purchase funnel to find out where people drop off. Next, I wanted to check why the conversion rate between checkout and shipping info was 100%, since it's extremely unlikely that no users dropped off. Then, I ran a cohort analysis to find out whether users come back in the months after their first visit. After that, I compared customer acquisition channels by conversion rate and revenue per user to determine which was the most effective. Then, I analyzed daily and monthly revenue to see when it peaked and when it dropped. Finally, I tested how partitioning and clustering reduce the amount of data a query reads in BigQuery.
 
 ## Data
 
@@ -28,6 +28,9 @@ I used data from the public dataset `bigquery-public-data.ga4_obfuscated_sample_
 - `14_channel_performance.sql` — calculates users, purchases, revenue, conversion rate, average order value, and revenue per user broken down by each traffic source medium (`traffic_source.medium`).
 - `15_january_checkout_timing.sql` — lists `begin_checkout` and `add_shipping_info` events chronologically per session to reveal tracking artifacts in the funnel.
 - `16_channels_daily.sql` — calculates users, purchases and revenue broken down by traffic channel and day (data for the Revenue trends dashboard).
+- `17_create_partitioned_table.sql` — copies January data into a table partitioned by day (dates shifted for the BigQuery Sandbox).
+- `18_create_clustered_table.sql` — same table, partitioned by day and clustered by `event_name`.
+- `19_partition_cost_test.sql` — the test query (purchases on one day) run on all three tables to compare data read.
   
 ## Dashboard
 
@@ -127,7 +130,28 @@ The same metrics are calculated as DAX measures in Power BI, so the Total reflec
 
 **Limitations:**
 - **Single-season data:** with only one season available, it is impossible to separate seasonal fluctuations from the overall trend.
+  
+### Query cost optimization (partitioning and clustering)
 
+**What was measured:** how much data BigQuery reads for the same query (number of purchases on one day) depending on how the table is stored. BigQuery charges by bytes read, so less data read means a cheaper query.
+
+I copied the January data into two tables in my own dataset:
+- `events_jan_partitioned` — partitioned by day (`event_dt`);
+- `events_jan_clustered` — partitioned by day and clustered by `event_name`.
+
+| Table | Data read |
+|---|---|
+| Original `events_202101*` (filter by `event_date`) | 27 MB |
+| Partitioned by day | 1.27 MB |
+| Partitioned + clustered by `event_name` | 1.27 MB |
+
+**Key findings:**
+- Partitioning cut the data read about **20 times**: BigQuery reads only the partition for the selected day instead of the whole month.
+- Clustering gave **no extra saving** here: each daily partition is small, so there is little to skip inside it. Clustering pays off on large partitions.
+
+**Limitations:**
+- The original dataset is already split into daily tables (`events_YYYYMMDD`). Filtering by `_TABLE_SUFFIX` would also read only one day; the 27 MB result shows what happens when the filter is on a regular column (`event_date`). Partitioning gives the same benefit in a single table, with a normal date filter.
+- The project runs in the free BigQuery Sandbox, which deletes partitions older than 60 days. To keep the data, I shifted the January 2021 dates forward with `DATE_ADD`. The test tables are still temporary, so the results above come from the query job history (5 Dec 2026).
   
 
 
